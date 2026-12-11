@@ -22,11 +22,20 @@ export const saveViewerSettings = asyncHandler(async (req, res) => {
   if (typeof wireframe !== "boolean") {
     throw new ApiError(400, "wireframe must be a boolean");
   }
+  // const settings = await ViewerSettings.findOneAndUpdate(
+  //   { key: "default" },
+  //   { $set: { backgroundColor, wireframe } },
+  //   { new: true, upsert: true, runValidators: true }
+  // ).lean();
   const settings = await ViewerSettings.findOneAndUpdate(
-    { key: "default" },
-    { $set: { backgroundColor, wireframe } },
-    { new: true, upsert: true, runValidators: true }
-  ).lean();
+  { key: "default" },
+  { $set: { backgroundColor, wireframe } },
+  {
+    returnDocument: "after",
+    upsert: true,
+    runValidators: true
+  }
+).lean();
   return res.status(200).json(new ApiResponse(200, {
     backgroundColor: settings.backgroundColor,
     wireframe: settings.wireframe,
