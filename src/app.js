@@ -1,6 +1,8 @@
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import { createServer } from "http";
 import requestIp from "request-ip";
@@ -9,6 +11,8 @@ import { ApiError } from "./utils/ApiError.js";
 
 
 const app = express();
+const currentDir = path.dirname(fileURLToPath(import.meta.url));
+const publicDirectory = path.resolve(currentDir, "../public");
 
 const httpServer = createServer(app);
 
@@ -54,7 +58,8 @@ app.use((req, res, next) => {
   req.body ??= {};
   next();
 });
-app.use(express.static("public")); // configure static file to save images locally
+// Resolve from this file so model URLs keep working regardless of the process working directory.
+app.use(express.static(publicDirectory));
 app.use(cookieParser());
 
 
