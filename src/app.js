@@ -14,6 +14,10 @@ const app = express();
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const publicDirectory = path.resolve(currentDir, "../public");
 
+// Render terminates TLS at its proxy and forwards the original protocol.
+// Trust that one proxy in production so req.protocol reports HTTPS correctly.
+app.set("trust proxy", process.env.NODE_ENV === "production" ? 1 : false);
+
 const httpServer = createServer(app);
 
 // global middlewares

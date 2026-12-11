@@ -46,7 +46,10 @@ export const saveViewerSettings = asyncHandler(async (req, res) => {
 export const uploadModel = asyncHandler(async (req, res) => {
   if (!req.file) throw new ApiError(400, "Upload a .glb or .gltf file using the model field");
   const configuredOrigin = process.env.PUBLIC_API_URL?.trim().replace(/\/+$/, "");
-  const apiOrigin = configuredOrigin || `${req.protocol}://${req.get("host")}`;
+  const requestOrigin = configuredOrigin || `${req.protocol}://${req.get("host")}`;
+  const apiOrigin = process.env.NODE_ENV === "production"
+    ? requestOrigin.replace(/^http:\/\//i, "https://")
+    : requestOrigin;
   const url = new URL(`/uploads/${req.file.filename}`, `${apiOrigin}/`).toString();
   return res.status(201).json(new ApiResponse(201, {
     name: req.file.originalname,
